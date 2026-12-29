@@ -551,11 +551,11 @@ class HackerTargetConnector(BaseConnector):
             else:
                 response_data = {"raw": response}
                 response = response.strip().split("\n")
-                for line in response:
-                    if line.startswith("#"):  # ignore comment line
+                for raw_line in response:
+                    if raw_line.startswith("#"):  # ignore comment line
                         continue
 
-                    line = line.split(":", 1)
+                    line = raw_line.split(":", 1)
                     if len(line) > 1:  # check if array is empty or contains key-value content
                         key = line[0].strip().replace(" ", "_")
                         if key in response_data:
@@ -611,10 +611,10 @@ class HackerTargetConnector(BaseConnector):
             else:
                 response_data = {"raw": response}
                 response = response.strip().split("\n")
-                for line in response:
-                    if line.startswith(">>>"):
+                for raw_line in response:
+                    if raw_line.startswith(">>>"):
                         break
-                    line = line.split(":", 1)
+                    line = raw_line.split(":", 1)
                     if len(line) > 1:  # check if array is empty or contains key-value content
                         key = line[0].strip().replace(" ", "_")
                         if key in response_data:
