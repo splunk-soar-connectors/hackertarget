@@ -150,7 +150,16 @@ class HackerTargetConnector(BaseConnector):
         # Set the status of the connector result
         return self.set_status_save_progress(phantom.APP_SUCCESS, SUCC_CONNECTIVITY_TEST)
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, method="get", redact_response=False):
+    def _make_rest_call(
+        self,
+        endpoint,
+        action_result,
+        headers=None,
+        params=None,
+        data=None,
+        method="get",
+        redact_response=False,
+    ):
         """Function that makes the REST call to the device, generic function that can be called from various action handlers"""
 
         if headers is None:
@@ -190,7 +199,9 @@ class HackerTargetConnector(BaseConnector):
                     params=params,
                 )  # uri parameters if any
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, ERR_SERVER_CONNECTION + f":{e!s}"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, ERR_SERVER_CONNECTION + f":{e!s}"
+                ), None
 
             if r.status_code == 200:
                 success = True
@@ -245,7 +256,9 @@ class HackerTargetConnector(BaseConnector):
         endpoint = HACKERTARGET_GEOIP_URI
 
         # Progress
-        self.save_progress(USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint)
+        self.save_progress(
+            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+        )
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
@@ -263,7 +276,9 @@ class HackerTargetConnector(BaseConnector):
             ret_val, response = self._make_rest_call(endpoint, action_result, params=request_params)
 
             if ret_val:
-                if "error" in response:  # summary has been set to error per rest pull code, exit with success
+                if (
+                    "error" in response
+                ):  # summary has been set to error per rest pull code, exit with success
                     if param.get("domain"):
                         response = "Error: Invalid input. Enter the valid domain."
                     return action_result.set_status(phantom.APP_SUCCESS, response)
@@ -286,17 +301,26 @@ class HackerTargetConnector(BaseConnector):
                             elif "longitude" in linedata[0].lower():
                                 response_data["longitude"] = linedata[1].strip()
                             else:
-                                response_data[linedata[0].strip().lower().replace(" ", "_")] = linedata[1].strip()
+                                response_data[linedata[0].strip().lower().replace(" ", "_")] = (
+                                    linedata[1].strip()
+                                )
                     # Set the summary and response data
                     action_result.add_data(response_data)
-                    action_result.set_summary({"latitude": response_data["latitude"], "longitude": response_data["longitude"]})
+                    action_result.set_summary(
+                        {
+                            "latitude": response_data["latitude"],
+                            "longitude": response_data["longitude"],
+                        }
+                    )
 
                     # Set the Status
                     return action_result.set_status(phantom.APP_SUCCESS)
             else:
                 return action_result.set_status(phantom.APP_ERROR, response)
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"Unable to execute geolocate domain. Error:{e}"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Unable to execute geolocate domain. Error:{e}"
+            ), None
 
     def _reverse_domain(self, param):
         """Action handler for the '_reverse_domain' action"""
@@ -313,7 +337,9 @@ class HackerTargetConnector(BaseConnector):
         endpoint = HACKERTARGET_REVERSEDNS_URI
 
         # Progress
-        self.save_progress(USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint)
+        self.save_progress(
+            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+        )
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
@@ -340,7 +366,9 @@ class HackerTargetConnector(BaseConnector):
                         domain_name = arr_list[0]
                         ip_addrs = arr_list[1]
                         if domain_name in tempresponse_data.keys():
-                            tempresponse_data[domain_name]["ip_addresses"].append(ip_addrs.split(","))
+                            tempresponse_data[domain_name]["ip_addresses"].append(
+                                ip_addrs.split(",")
+                            )
                             tempresponse_data[domain_name]["ip_count"] += len(ip_addrs.split(","))
                         else:
                             tempresponse_data[domain_name] = {
@@ -356,7 +384,9 @@ class HackerTargetConnector(BaseConnector):
                     ip_count_total += tempresponse_data[domain_name]["ip_count"]
                 # Set the summary and response data
                 action_result.add_data(response_data)
-                action_result.set_summary({"total_domains": len(tempresponse_data.keys()), "total_ips": ip_count_total})
+                action_result.set_summary(
+                    {"total_domains": len(tempresponse_data.keys()), "total_ips": ip_count_total}
+                )
 
                 # Set the Status
                 return action_result.set_status(phantom.APP_SUCCESS)
@@ -379,7 +409,9 @@ class HackerTargetConnector(BaseConnector):
         endpoint = HACKERTARGET_REVERSEIP_URI
 
         # Progress
-        self.save_progress(USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint)
+        self.save_progress(
+            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+        )
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
@@ -427,7 +459,9 @@ class HackerTargetConnector(BaseConnector):
         endpoint = HACKERTARGET_PING_URI
 
         # Progress
-        self.save_progress(USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint)
+        self.save_progress(
+            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+        )
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
@@ -459,12 +493,18 @@ class HackerTargetConnector(BaseConnector):
                         # self.debug_print('LINDATA: {}'.format(linedata))
                         response_data["sent"] = linedata[0].split(":")[1].strip()
                         response_data["succeeded"] = linedata[1].split(":")[1].strip()
-                        response_data["failed"] = linedata[2].split(":")[1].strip().split(" ")[0].strip()
+                        response_data["failed"] = (
+                            linedata[2].split(":")[1].strip().split(" ")[0].strip()
+                        )
 
                 # Set the summary and response data
                 action_result.add_data(response_data)
                 action_result.set_summary(
-                    {"sent": response_data["sent"][0], "received": response_data["succeeded"][0], "failed": response_data["failed"][0]}
+                    {
+                        "sent": response_data["sent"][0],
+                        "received": response_data["succeeded"][0],
+                        "failed": response_data["failed"][0],
+                    }
                 )
 
                 # Set the Status
@@ -485,7 +525,9 @@ class HackerTargetConnector(BaseConnector):
         endpoint = HACKERTARGET_WHOIS_URI
 
         # Progress
-        self.save_progress(USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint)
+        self.save_progress(
+            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+        )
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
@@ -543,7 +585,9 @@ class HackerTargetConnector(BaseConnector):
         endpoint = HACKERTARGET_WHOIS_URI
 
         # Progress
-        self.save_progress(USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint)
+        self.save_progress(
+            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+        )
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
@@ -601,7 +645,9 @@ class HackerTargetConnector(BaseConnector):
         endpoint = HACKERTARGET_HTTPHEADERS_URI
 
         # Progress
-        self.save_progress(USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint)
+        self.save_progress(
+            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+        )
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
@@ -612,7 +658,9 @@ class HackerTargetConnector(BaseConnector):
 
         # Make the rest call, note that if we try for cached and its not there, it will automatically go to start a new analysis.
         # unless specified start a new as above.
-        ret_val, response = self._make_rest_call(endpoint, action_result, params=request_params, redact_response=True)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, params=request_params, redact_response=True
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.set_status(phantom.APP_ERROR, "Header service request failed")
@@ -642,7 +690,9 @@ class HackerTargetConnector(BaseConnector):
         endpoint = HACKERTARGET_PAGELINKS_URI
 
         # Progress
-        self.save_progress(USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint)
+        self.save_progress(
+            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+        )
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
@@ -656,7 +706,9 @@ class HackerTargetConnector(BaseConnector):
         ret_val, response = self._make_rest_call(endpoint, action_result, params=request_params)
 
         if ret_val:
-            if "error: " in response:  # summary has been set to error per rest pull code, exit with success
+            if (
+                "error: " in response
+            ):  # summary has been set to error per rest pull code, exit with success
                 return action_result.set_status(phantom.APP_SUCCESS, response)
             else:
                 response_data = {"raw": response}
@@ -688,7 +740,9 @@ class HackerTargetConnector(BaseConnector):
         endpoint = HACKERTARGET_MTR_URI
 
         # Progress
-        self.save_progress(USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint)
+        self.save_progress(
+            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+        )
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
@@ -720,14 +774,30 @@ class HackerTargetConnector(BaseConnector):
                         lineno = linedata[0].split(".")[0]
                         response_data["hop"][lineno] = {}
                         response_data["hop"][lineno]["raw"] = linedata
-                        response_data["hop"][lineno]["host"] = response_data["hop"][lineno]["raw"].split(" ")[1]
-                        response_data["hop"][lineno]["loss"] = response_data["hop"][lineno]["raw"].split(" ")[2]
-                        response_data["hop"][lineno]["sent"] = response_data["hop"][lineno]["raw"].split(" ")[3]
-                        response_data["hop"][lineno]["last"] = response_data["hop"][lineno]["raw"].split(" ")[4]
-                        response_data["hop"][lineno]["avg"] = response_data["hop"][lineno]["raw"].split(" ")[5]
-                        response_data["hop"][lineno]["best"] = response_data["hop"][lineno]["raw"].split(" ")[6]
-                        response_data["hop"][lineno]["worst"] = response_data["hop"][lineno]["raw"].split(" ")[7]
-                        response_data["hop"][lineno]["stdev"] = response_data["hop"][lineno]["raw"].split(" ")[8]
+                        response_data["hop"][lineno]["host"] = response_data["hop"][lineno][
+                            "raw"
+                        ].split(" ")[1]
+                        response_data["hop"][lineno]["loss"] = response_data["hop"][lineno][
+                            "raw"
+                        ].split(" ")[2]
+                        response_data["hop"][lineno]["sent"] = response_data["hop"][lineno][
+                            "raw"
+                        ].split(" ")[3]
+                        response_data["hop"][lineno]["last"] = response_data["hop"][lineno][
+                            "raw"
+                        ].split(" ")[4]
+                        response_data["hop"][lineno]["avg"] = response_data["hop"][lineno][
+                            "raw"
+                        ].split(" ")[5]
+                        response_data["hop"][lineno]["best"] = response_data["hop"][lineno][
+                            "raw"
+                        ].split(" ")[6]
+                        response_data["hop"][lineno]["worst"] = response_data["hop"][lineno][
+                            "raw"
+                        ].split(" ")[7]
+                        response_data["hop"][lineno]["stdev"] = response_data["hop"][lineno][
+                            "raw"
+                        ].split(" ")[8]
                         response_data["hop"][lineno]["hop"] = lineno
 
                 # Set the summary and response data

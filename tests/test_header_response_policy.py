@@ -28,26 +28,46 @@ class HeaderResponsePolicyTests(unittest.TestCase):
         helpers = [
             node
             for node in tree.body
-            if isinstance(node, ast.FunctionDef) and node.name in {"_contains_header_service_error", "_parse_http_header_response"}
+            if isinstance(node, ast.FunctionDef)
+            and node.name in {"_contains_header_service_error", "_parse_http_header_response"}
         ]
         namespace = {"re": re}
-        exec(compile(ast.fix_missing_locations(ast.Module(body=helpers, type_ignores=[])), str(CONNECTOR), "exec"), namespace)
+        exec(
+            compile(
+                ast.fix_missing_locations(ast.Module(body=helpers, type_ignores=[])),
+                str(CONNECTOR),
+                "exec",
+            ),
+            namespace,
+        )
         cls.contains_error = staticmethod(namespace["_contains_header_service_error"])
         cls.parse_headers = staticmethod(namespace["_parse_http_header_response"])
 
     def test_header_action_never_persists_raw_response_in_status(self):
         source = CONNECTOR.read_text()
         tree = ast.parse(source)
-        handler = next(node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == "_get_http_headers")
+        handler = next(
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.FunctionDef) and node.name == "_get_http_headers"
+        )
         handler_source = ast.get_source_segment(source, handler)
 
         self.assertNotIn("set_status(phantom.APP_SUCCESS, response)", handler_source)
         self.assertNotIn("set_status(phantom.APP_ERROR, response)", handler_source)
-        self.assertIn('set_status(phantom.APP_ERROR, "Header service returned an error")', handler_source)
-        self.assertIn('set_status(phantom.APP_ERROR, "Header service request failed")', handler_source)
+        self.assertIn(
+            'set_status(phantom.APP_ERROR, "Header service returned an error")', handler_source
+        )
+        self.assertIn(
+            'set_status(phantom.APP_ERROR, "Header service request failed")', handler_source
+        )
         self.assertIn("redact_response=True", handler_source)
 
-        helper = next(node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == "_make_rest_call")
+        helper = next(
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.FunctionDef) and node.name == "_make_rest_call"
+        )
         for call in (node for node in ast.walk(helper) if isinstance(node, ast.Call)):
             if isinstance(call.func, ast.Attribute) and call.func.attr == "set_status":
                 self.assertNotIn("r.text", ast.get_source_segment(source, call))
@@ -88,7 +108,11 @@ class HeaderResponsePolicyTests(unittest.TestCase):
             ),
             (
                 "HTTP/1.1 200 OK\nX-Test: prefixHTTP/leaked 200 OK",
-                {"http_version": "1.1", "response_code": "200", "X-Test": "prefixHTTP/leaked 200 OK"},
+                {
+                    "http_version": "1.1",
+                    "response_code": "200",
+                    "X-Test": "prefixHTTP/leaked 200 OK",
+                },
             ),
         )
         for response, expected in cases:
@@ -110,7 +134,11 @@ class HeaderResponsePolicyTests(unittest.TestCase):
                 self.assertEqual(
                     self.parse_headers(response),
                     [
-                        {"http_version": "1.1", "response_code": "301", "Location": "https://example.invalid"},
+                        {
+                            "http_version": "1.1",
+                            "response_code": "301",
+                            "Location": "https://example.invalid",
+                        },
                         {"http_version": "2", "response_code": "200", "Content-Type": "text/plain"},
                     ],
                 )
