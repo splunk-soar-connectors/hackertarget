@@ -365,7 +365,7 @@ class HackerTargetConnector(BaseConnector):
                     if len(arr_list) > 1:
                         domain_name = arr_list[0]
                         ip_addrs = arr_list[1]
-                        if domain_name in tempresponse_data.keys():
+                        if domain_name in tempresponse_data:
                             tempresponse_data[domain_name]["ip_addresses"].append(
                                 ip_addrs.split(",")
                             )
@@ -379,7 +379,7 @@ class HackerTargetConnector(BaseConnector):
                     else:
                         self.debug_print(f"Skipping current response line - {line}")
                 ip_count_total = 0
-                for domain_name in tempresponse_data.keys():
+                for domain_name in tempresponse_data:
                     response_data["domain_names"].append(tempresponse_data[domain_name])
                     ip_count_total += tempresponse_data[domain_name]["ip_count"]
                 # Set the summary and response data
