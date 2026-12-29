@@ -26,7 +26,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # THIS Connector imports
-from hackertarget_consts import *
+import hackertarget_consts as consts
 
 
 def _contains_header_service_error(response):
@@ -90,7 +90,7 @@ class HackerTargetConnector(BaseConnector):
         config = self.get_config()
 
         # Get the Base URL from the asset config and so some cleanup
-        self._base_url = config.get("base_url", HACKERTARGET_BASE_URL)
+        self._base_url = config.get("base_url", consts.HACKERTARGET_BASE_URL)
         if self._base_url.endswith("/"):
             self._base_url = self._base_url[:-1]
 
@@ -105,7 +105,7 @@ class HackerTargetConnector(BaseConnector):
 
         # The common part after the base url, but before the specific endpoint
         # Intiliazed here and used on every REST endpoint calls
-        self._api_uri = HACKERTARGET_BASE_API
+        self._api_uri = consts.HACKERTARGET_BASE_API
         if self._api_uri.endswith("/"):
             self._api_uri = self._api_uri[:-1]
         return phantom.APP_SUCCESS
@@ -142,13 +142,13 @@ class HackerTargetConnector(BaseConnector):
             self.debug_print(action_result.get_message())
 
             # Append the message to display
-            self.append_to_message(ERR_CONNECTIVITY_TEST)
+            self.append_to_message(consts.ERR_CONNECTIVITY_TEST)
 
             # return error
             return phantom.APP_ERROR
 
         # Set the status of the connector result
-        return self.set_status_save_progress(phantom.APP_SUCCESS, SUCC_CONNECTIVITY_TEST)
+        return self.set_status_save_progress(phantom.APP_SUCCESS, consts.SUCC_CONNECTIVITY_TEST)
 
     def _make_rest_call(
         self,
@@ -181,10 +181,12 @@ class HackerTargetConnector(BaseConnector):
 
         # handle the error in case the caller specified a non-existant method
         if not request_func:
-            action_result.set_status(phantom.APP_ERROR, ERR_API_UNSUPPORTED_METHOD, method=method)
+            action_result.set_status(
+                phantom.APP_ERROR, consts.ERR_API_UNSUPPORTED_METHOD, method=method
+            )
 
         # Make the call
-        retry_count = MAX_TIMEOUT_DEF
+        retry_count = consts.MAX_TIMEOUT_DEF
         success = False
         while not success and (retry_count > 0):
             try:
@@ -200,16 +202,20 @@ class HackerTargetConnector(BaseConnector):
                 )  # uri parameters if any
             except Exception as e:
                 return action_result.set_status(
-                    phantom.APP_ERROR, ERR_SERVER_CONNECTION + f":{e!s}"
+                    phantom.APP_ERROR, consts.ERR_SERVER_CONNECTION + f":{e!s}"
                 ), None
 
             if r.status_code == 200:
                 success = True
             else:
-                time.sleep(SLEEP_SECS)
+                time.sleep(consts.SLEEP_SECS)
                 retry_count -= 1
 
-        if phantom.is_fail(r.status_code) or r.text is False or r.text == HACKERTARGET_INVALID_KEY:
+        if (
+            phantom.is_fail(r.status_code)
+            or r.text is False
+            or r.text == consts.HACKERTARGET_INVALID_KEY
+        ):
             if redact_response:
                 self.debug_print("FAILURE: Found in the app response; response body omitted")
                 return phantom.APP_ERROR, None
@@ -218,13 +224,13 @@ class HackerTargetConnector(BaseConnector):
 
         if r.text:
             response_text = r.text.lower()
-            if any(error.lower() in response_text for error in API_HARD_ERRORS):
+            if any(error.lower() in response_text for error in consts.API_HARD_ERRORS):
                 if redact_response:
                     self.debug_print("FAILURE: Found in the app response; response body omitted")
                     return phantom.APP_ERROR, None
                 self.debug_print(f"FAILURE: Found in the app response.\nResponse: {r.text}")
                 return phantom.APP_ERROR, r.text
-            if HACKERTARGET_NO_RESULTS.lower() in response_text:
+            if consts.HACKERTARGET_NO_RESULTS.lower() in response_text:
                 return phantom.APP_SUCCESS, r.text
 
         # Handle/process any errors that we get back from the device
@@ -233,14 +239,14 @@ class HackerTargetConnector(BaseConnector):
             return phantom.APP_SUCCESS, r.text
         # Handle any special HTTP error codes here, many devices return an HTTP error code like 204. The requests module treats these as error
         if r.status_code == 404:
-            message = ERR_FROM_SERVER.format(status=r.status_code, detail=ERR_404_MSG)
+            message = consts.ERR_FROM_SERVER.format(status=r.status_code, detail=consts.ERR_404_MSG)
 
             return action_result.set_status(phantom.APP_ERROR, message), None
 
         # Failure
         return action_result.set_status(
             phantom.APP_ERROR,
-            ERR_FROM_SERVER.format(status=r.status_code, detail="Response body omitted"),
+            consts.ERR_FROM_SERVER.format(status=r.status_code, detail="Response body omitted"),
         ), None
 
     def _geolocate_domain(self, param):
@@ -253,11 +259,11 @@ class HackerTargetConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Endpoint
-        endpoint = HACKERTARGET_GEOIP_URI
+        endpoint = consts.HACKERTARGET_GEOIP_URI
 
         # Progress
         self.save_progress(
-            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+            consts.USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
         )
 
         # Connectivity
@@ -334,11 +340,11 @@ class HackerTargetConnector(BaseConnector):
         # parameters here
         # host - hostname; required.
         request_params = {"q": param.get("domain")}
-        endpoint = HACKERTARGET_REVERSEDNS_URI
+        endpoint = consts.HACKERTARGET_REVERSEDNS_URI
 
         # Progress
         self.save_progress(
-            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+            consts.USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
         )
 
         # Connectivity
@@ -349,7 +355,7 @@ class HackerTargetConnector(BaseConnector):
         ret_val, response = self._make_rest_call(endpoint, action_result, params=request_params)
         if ret_val:
             error = False
-            for err in API_NO_RESULTS:
+            for err in consts.API_NO_RESULTS:
                 if err in response:
                     error = True
                     break
@@ -406,11 +412,11 @@ class HackerTargetConnector(BaseConnector):
         # host - hostname; required.
         request_params = {"q": param.get("ip")}
         # endpoint = HACKERTARGET_REVERSEIP_URI - as of writing, reverse ip is busted, but can use reverse dns URI.
-        endpoint = HACKERTARGET_REVERSEIP_URI
+        endpoint = consts.HACKERTARGET_REVERSEIP_URI
 
         # Progress
         self.save_progress(
-            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+            consts.USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
         )
 
         # Connectivity
@@ -422,7 +428,7 @@ class HackerTargetConnector(BaseConnector):
 
         if ret_val:
             error = False
-            for err in API_NO_RESULTS:
+            for err in consts.API_NO_RESULTS:
                 if err in response:
                     error = True
                     break
@@ -456,11 +462,11 @@ class HackerTargetConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Endpoint
-        endpoint = HACKERTARGET_PING_URI
+        endpoint = consts.HACKERTARGET_PING_URI
 
         # Progress
         self.save_progress(
-            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+            consts.USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
         )
 
         # Connectivity
@@ -478,7 +484,7 @@ class HackerTargetConnector(BaseConnector):
         ret_val, response = self._make_rest_call(endpoint, action_result, params=request_params)
         if ret_val:
             error = False
-            for err in API_NO_RESULTS:
+            for err in consts.API_NO_RESULTS:
                 if err in response:
                     error = True
                     break
@@ -522,11 +528,11 @@ class HackerTargetConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Endpoint
-        endpoint = HACKERTARGET_WHOIS_URI
+        endpoint = consts.HACKERTARGET_WHOIS_URI
 
         # Progress
         self.save_progress(
-            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+            consts.USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
         )
 
         # Connectivity
@@ -542,7 +548,7 @@ class HackerTargetConnector(BaseConnector):
 
         if ret_val:
             error = False
-            for err in API_NO_RESULTS:
+            for err in consts.API_NO_RESULTS:
                 if err in response:
                     error = True
                     break
@@ -582,11 +588,11 @@ class HackerTargetConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Endpoint
-        endpoint = HACKERTARGET_WHOIS_URI
+        endpoint = consts.HACKERTARGET_WHOIS_URI
 
         # Progress
         self.save_progress(
-            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+            consts.USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
         )
 
         # Connectivity
@@ -602,7 +608,7 @@ class HackerTargetConnector(BaseConnector):
 
         if ret_val:
             error = False
-            for err in API_NO_RESULTS:
+            for err in consts.API_NO_RESULTS:
                 if err in response:
                     error = True
                     break
@@ -642,11 +648,11 @@ class HackerTargetConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Endpoint
-        endpoint = HACKERTARGET_HTTPHEADERS_URI
+        endpoint = consts.HACKERTARGET_HTTPHEADERS_URI
 
         # Progress
         self.save_progress(
-            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+            consts.USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
         )
 
         # Connectivity
@@ -687,11 +693,11 @@ class HackerTargetConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Endpoint
-        endpoint = HACKERTARGET_PAGELINKS_URI
+        endpoint = consts.HACKERTARGET_PAGELINKS_URI
 
         # Progress
         self.save_progress(
-            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+            consts.USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
         )
 
         # Connectivity
@@ -737,11 +743,11 @@ class HackerTargetConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Endpoint
-        endpoint = HACKERTARGET_MTR_URI
+        endpoint = consts.HACKERTARGET_MTR_URI
 
         # Progress
         self.save_progress(
-            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+            consts.USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
         )
 
         # Connectivity
@@ -759,7 +765,7 @@ class HackerTargetConnector(BaseConnector):
         ret_val, response = self._make_rest_call(endpoint, action_result, params=request_params)
         if ret_val:
             error = False
-            for err in API_NO_RESULTS:
+            for err in consts.API_NO_RESULTS:
                 if err in response:
                     error = True
                     break
