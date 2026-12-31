@@ -52,15 +52,15 @@ class HeaderResponsePolicyTests(unittest.TestCase):
         )
         handler_source = ast.get_source_segment(source, handler)
 
-        self.assertNotIn("set_status(phantom.APP_SUCCESS, response)", handler_source)
-        self.assertNotIn("set_status(phantom.APP_ERROR, response)", handler_source)
-        self.assertIn(
-            'set_status(phantom.APP_ERROR, "Header service returned an error")', handler_source
+        assert ("set_status(phantom.APP_SUCCESS, response)") not in (handler_source)
+        assert ("set_status(phantom.APP_ERROR, response)") not in (handler_source)
+        assert ('set_status(phantom.APP_ERROR, "Header service returned an error")') in (
+            handler_source
         )
-        self.assertIn(
-            'set_status(phantom.APP_ERROR, "Header service request failed")', handler_source
+        assert ('set_status(phantom.APP_ERROR, "Header service request failed")') in (
+            handler_source
         )
-        self.assertIn("redact_response=True", handler_source)
+        assert ("redact_response=True") in (handler_source)
 
         helper = next(
             node
@@ -69,7 +69,7 @@ class HeaderResponsePolicyTests(unittest.TestCase):
         )
         for call in (node for node in ast.walk(helper) if isinstance(node, ast.Call)):
             if isinstance(call.func, ast.Attribute) and call.func.attr == "set_status":
-                self.assertNotIn("r.text", ast.get_source_segment(source, call))
+                assert ("r.text") not in (ast.get_source_segment(source, call))
 
     def test_cookie_headers_are_removed_with_or_without_whitespace(self):
         response = "\n".join(
