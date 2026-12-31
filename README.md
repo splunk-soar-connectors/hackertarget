@@ -1,7 +1,7 @@
 # HackerTarget
 
 Publisher: Splunk <br>
-Connector Version: 2.0.11 <br>
+Connector Version: 2.0.12 <br>
 Product Vendor: HackerTarget <br>
 Product Name: HackerTarget <br>
 Minimum Product Version: 7.0.0
