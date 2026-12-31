@@ -82,17 +82,15 @@ class HeaderResponsePolicyTests(unittest.TestCase):
             )
         )
 
-        self.assertEqual(
-            self.parse_headers(response),
-            [{"http_version": "1.1", "response_code": "200", "Content-Type": "text/plain"}],
+        assert (self.parse_headers(response)) == (
+            [{"http_version": "1.1", "response_code": "200", "Content-Type": "text/plain"}]
         )
 
     def test_only_http_status_lines_populate_status_fields(self):
         response = "HTTP/1.1 200 OK\nMalformed secret-bearing text with spaces\nX-Test:value"
 
-        self.assertEqual(
-            self.parse_headers(response),
-            [{"http_version": "1.1", "response_code": "200", "X-Test": "value"}],
+        assert (self.parse_headers(response)) == (
+            [{"http_version": "1.1", "response_code": "200", "X-Test": "value"}]
         )
 
     def test_embedded_http_text_in_cookie_content_cannot_start_a_response(self):
@@ -116,7 +114,7 @@ class HeaderResponsePolicyTests(unittest.TestCase):
         )
         for response, expected in cases:
             with self.subTest(response=response):
-                self.assertEqual(self.parse_headers(response), [expected])
+                assert (self.parse_headers(response)) == ([expected])
 
     def test_multiple_real_response_blocks_support_lf_and_crlf(self):
         for separator in ("\n", "\r\n"):
@@ -130,8 +128,7 @@ class HeaderResponsePolicyTests(unittest.TestCase):
                 )
             )
             with self.subTest(separator=repr(separator)):
-                self.assertEqual(
-                    self.parse_headers(response),
+                assert (self.parse_headers(response)) == (
                     [
                         {
                             "http_version": "1.1",
@@ -139,7 +136,7 @@ class HeaderResponsePolicyTests(unittest.TestCase):
                             "Location": "https://example.invalid",
                         },
                         {"http_version": "2", "response_code": "200", "Content-Type": "text/plain"},
-                    ],
+                    ]
                 )
 
     def test_service_error_detection_is_case_and_spacing_insensitive(self):
