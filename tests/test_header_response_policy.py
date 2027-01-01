@@ -142,7 +142,7 @@ class HeaderResponsePolicyTests(unittest.TestCase):
     def test_service_error_detection_is_case_and_spacing_insensitive(self):
         for response in ("error: denied", "ERROR : denied", "HTTP/1.1 200 OK\nError: denied"):
             with self.subTest(response=response):
-                self.assertTrue(self.contains_error(response))
+                assert self.contains_error(response)
 
 
 if __name__ == "__main__":
