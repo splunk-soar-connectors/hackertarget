@@ -1,4 +1,4 @@
-# File: hackertarget_connector.py
+# This source file is hackertarget_connector.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -144,7 +144,6 @@ class HackerTargetConnector(BaseConnector):
             # Append the message to display
             self.append_to_message(consts.ERR_CONNECTIVITY_TEST)
 
-            # return error
             return phantom.APP_ERROR
 
         # Set the status of the connector result
@@ -496,7 +495,6 @@ class HackerTargetConnector(BaseConnector):
                 for line in response:
                     if "Raw packets sent:" in line:
                         linedata = line.strip().split("|")
-                        # self.debug_print('LINDATA: {}'.format(linedata))
                         response_data["sent"] = linedata[0].split(":")[1].strip()
                         response_data["succeeded"] = linedata[1].split(":")[1].strip()
                         response_data["failed"] = (
